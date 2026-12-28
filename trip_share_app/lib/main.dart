@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:app_links/app_links.dart';
+import 'package:trip_share_app/theme/app_theme.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:trip_share_app/firebase_options.dart';
 import 'package:trip_share_app/screens/home_screen.dart';
 import 'package:trip_share_app/screens/driver_dashboard_screen.dart';
+import 'package:trip_share_app/screens/welcome_screen.dart';
+import 'package:trip_share_app/services/welcome_service.dart';
 import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/services/notification_service.dart';
 import 'package:trip_share_app/services/booking_deadline_service.dart';
@@ -24,13 +28,14 @@ void main() async {
 
   // Initialize chat cache service
   await ChatCacheService().init();
+  await WelcomeService.init();
 
   // Show errors on screen instead of a white/blank screen.
   // Build a simple error widget so uncaught Flutter errors are visible.
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return Material(
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: DesignColors.background,
         body: SafeArea(
           child: Center(
             child: Padding(
@@ -42,7 +47,7 @@ void main() async {
                     const Icon(
                       Icons.error_outline,
                       size: 64,
-                      color: Colors.red,
+                      color: DesignColors.error,
                     ),
                     const SizedBox(height: 12),
                     const Text(
@@ -50,12 +55,14 @@ void main() async {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: DesignColors.textPrimary,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       details.exceptionAsString(),
+                      style: const TextStyle(color: DesignColors.textSecondary),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -103,21 +110,7 @@ class MyApp extends StatelessWidget {
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         overscroll: false,
       ),
-      theme: ThemeData(
-        colorScheme: const ColorScheme.light(
-          primary: DesignColors.primary,
-          secondary: DesignColors.accent,
-          surface: DesignColors.surface,
-          background: DesignColors.background,
-          error: DesignColors.error,
-          onPrimary: Colors.white,
-          onSecondary: DesignColors.textPrimary,
-          onSurface: DesignColors.textPrimary,
-          onBackground: DesignColors.textPrimary,
-          onError: Colors.white,
-        ),
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       home: const AppInitializer(),
     );
   }
@@ -308,11 +301,8 @@ class _AppInitializerState extends State<AppInitializer> {
         // Show loading screen while checking driver status
         if (authService.isLoggedIn && authService.isCheckingDriver) {
           debugPrint('⏳ Checking driver status...');
-          return Scaffold(
-            backgroundColor: DesignColors.background,
-            body: const Center(
-              child: CircularProgressIndicator(color: DesignColors.primary),
-            ),
+          return const GlassScaffold(
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
@@ -328,6 +318,14 @@ class _AppInitializerState extends State<AppInitializer> {
         debugPrint(
           '🏠 Routing to HomeScreen (isLoggedIn: ${authService.isLoggedIn})',
         );
+        if (WelcomeService.shouldShow) {
+          return WelcomeScreen(
+            onEnter: () async {
+              await WelcomeService.markSeen();
+              if (mounted) setState(() {});
+            },
+          );
+        }
         return const HomeScreen();
       },
     );

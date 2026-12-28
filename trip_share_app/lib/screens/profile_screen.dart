@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:trip_share_app/screens/booking_details_screen.dart';
+import 'package:trip_share_app/screens/joined_tours_screen.dart';
+import 'package:trip_share_app/widgets/profile_summary.dart';
 import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/services/joined_tour_service.dart';
 import 'package:trip_share_app/widgets/login_dialog.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 /// Body-only widget for embedding in HomeScreen nav tabs
 class ProfileBody extends StatefulWidget {
@@ -17,11 +21,13 @@ class _ProfileBodyState extends State<ProfileBody> {
   void initState() {
     super.initState();
     AuthService().addListener(_onUpdate);
+    JoinedTourService().addListener(_onUpdate);
   }
 
   @override
   void dispose() {
     AuthService().removeListener(_onUpdate);
+    JoinedTourService().removeListener(_onUpdate);
     super.dispose();
   }
 
@@ -40,64 +46,17 @@ class _ProfileBodyState extends State<ProfileBody> {
   }
 
   Widget _buildLoggedOutView(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 90,
-              height: 90,
-              decoration: BoxDecoration(
-                color: DesignColors.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.person_outline_rounded,
-                size: 48,
-                color: DesignColors.primary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Welcome to Ceylon Shared Tours',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: DesignColors.textPrimary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Sign in to manage your bookings, chat with passengers, and more.',
-              style: TextStyle(fontSize: 14, color: DesignColors.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 28),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                onPressed: () async {
-                  await LoginDialog.show(context);
-                },
-                icon: const Icon(Icons.login_rounded),
-                label: const Text(
-                  'Sign In',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: DesignColors.primary,
-                  foregroundColor: DesignColors.textPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-              ),
-            ),
-          ],
+    return GlassMessage(
+      icon: Icons.person_outline_rounded,
+      title: 'Welcome to Ceylon Shared Tours',
+      message:
+          'Sign in to manage your bookings, chat with passengers, and more.',
+      action: SizedBox(
+        width: double.infinity,
+        child: GlassButton(
+          label: 'Sign In',
+          icon: Icons.login_rounded,
+          onPressed: () => LoginDialog.show(context),
         ),
       ),
     );
@@ -106,76 +65,19 @@ class _ProfileBodyState extends State<ProfileBody> {
   Widget _buildLoggedInView(BuildContext context, AuthService auth) {
     return ListView(
       physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
-        const SizedBox(height: 12),
         // Avatar & user info
-        Center(
-          child: Column(
-            children: [
-              Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  color: DesignColors.primary.withOpacity(0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: auth.photoUrl.isNotEmpty
-                    ? ClipOval(
-                        child: Image.network(
-                          auth.photoUrl,
-                          width: 90,
-                          height: 90,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Center(
-                            child: Text(
-                              auth.userName.isNotEmpty
-                                  ? auth.userName[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(
-                                fontSize: 36,
-                                fontWeight: FontWeight.bold,
-                                color: DesignColors.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    : Center(
-                        child: Text(
-                          auth.userName.isNotEmpty
-                              ? auth.userName[0].toUpperCase()
-                              : '?',
-                          style: const TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            color: DesignColors.primary,
-                          ),
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                auth.userName,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: DesignColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                auth.userEmail,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: DesignColors.textSecondary,
-                ),
-              ),
-            ],
+        ProfileSummary(
+          name: auth.userName,
+          email: auth.userEmail,
+          photoUrl: auth.photoUrl,
+          trips: JoinedTourService().joinedTours,
+          onOpenTrip: (tour) => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => BookingDetailsScreen(tour: tour)),
           ),
         ),
-        const SizedBox(height: 28),
-        // Menu items
+        const SizedBox(height: 18),
         _buildMenuItem(
           icon: Icons.person_outline,
           title: 'Edit Profile',
@@ -183,8 +85,10 @@ class _ProfileBodyState extends State<ProfileBody> {
         ),
         _buildMenuItem(
           icon: Icons.history,
-          title: 'Booking History',
-          onTap: () {},
+          title: 'My Bookings',
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const JoinedToursScreen())),
         ),
         _buildMenuItem(
           icon: Icons.notifications_outlined,
@@ -248,7 +152,7 @@ class _ProfileBodyState extends State<ProfileBody> {
               ),
             ),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: DesignColors.error, width: 1.2),
+              side: const BorderSide(color: DesignColors.error),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -264,38 +168,26 @@ class _ProfileBodyState extends State<ProfileBody> {
     required String title,
     required VoidCallback onTap,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Material(
-        color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Icon(icon, color: DesignColors.primary, size: 22),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: DesignColors.textPrimary,
-                    ),
-                  ),
-                ),
-                const Icon(
-                  Icons.chevron_right,
-                  color: DesignColors.textSecondary,
-                  size: 20,
-                ),
-              ],
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      radius: 20,
+      onTap: onTap,
+      child: Row(
+        children: [
+          GlassIconTile(icon, size: 40),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ),
-        ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: DesignColors.textSecondary,
+          ),
+        ],
       ),
     );
   }

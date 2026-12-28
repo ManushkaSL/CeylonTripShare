@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:trip_share_app/models/tour.dart';
 import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 class ChatTourDetailsScreen extends StatefulWidget {
   final Tour tour;
@@ -148,12 +149,8 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
-        backgroundColor: DesignColors.surface,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: DesignColors.textPrimary,
         title: Text(_canViewPassengers ? 'Tour & passengers' : 'Tour summary'),
       ),
       body: FutureBuilder<_ChatTourDetails>(
@@ -195,7 +192,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
                     'Tour passengers (${details.passengers.length})',
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: DesignColors.textPrimary,
                     ),
                   ),
@@ -243,7 +240,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
                   name,
                   style: const TextStyle(
                     fontSize: 21,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: DesignColors.primary,
                   ),
                 ),
@@ -253,7 +250,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: isPrivate
-                      ? Colors.deepPurple.withValues(alpha: 0.1)
+                      ? DesignColors.primary.withValues(alpha: 0.1)
                       : DesignColors.success.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -261,8 +258,10 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
                   isPrivate ? 'Private' : 'Public',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: isPrivate ? Colors.deepPurple : DesignColors.success,
+                    fontWeight: FontWeight.w600,
+                    color: isPrivate
+                        ? DesignColors.primary
+                        : DesignColors.success,
                   ),
                 ),
               ),
@@ -342,7 +341,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
               value,
               style: const TextStyle(
                 color: DesignColors.textPrimary,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -359,7 +358,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
           title,
           style: const TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w600,
             color: DesignColors.textPrimary,
           ),
         ),
@@ -383,7 +382,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
           'Route',
           style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w600,
             color: DesignColors.textPrimary,
           ),
         ),
@@ -432,7 +431,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
                   '$index',
                   style: const TextStyle(
                     color: DesignColors.primary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -442,7 +441,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
                   passenger.name,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -514,11 +513,7 @@ class _ChatTourDetailsScreenState extends State<ChatTourDetailsScreen> {
 
   Widget _card({required Widget child}) => Container(
     padding: const EdgeInsets.all(17),
-    decoration: BoxDecoration(
-      color: DesignColors.surface,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: DesignColors.divider),
-    ),
+    decoration: glassBox(radius: 20),
     child: child,
   );
 

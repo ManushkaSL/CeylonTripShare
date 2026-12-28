@@ -1,25 +1,52 @@
 import 'package:flutter/material.dart';
 
+/// Warm bronze-and-cream palette: cream pages, white cards, bronze actions.
 class DesignColors {
-  // Core Palette - Luxury Safari Theme
-  static const Color primary = Color(0xFF8A5E38); // Deep Antique Bronze
-  static const Color primaryDark = Color(0xFF5A3C22); // Dark Walnut
-  static const Color primaryLight = Color(0xFFD4A373); // Sunset Amber
-  static const Color primaryVariant = Color(0xFF7A512E);
-  static const Color secondary = Color(0xFFE6DCD2); // Soft Warm Sand Cream
-  static const Color background = Color(0xFFFAF6F2); // Premium Cream Sand
-  static const Color surface = Color(0xFFFFFFFF); // Alabaster White
-  static const Color accent = Color(0xFFC59B6D); // Radiant Sand Gold
-  static const Color accentSecondary = Color(0xFFE07A5F); // Terracotta Coral
+  // Bronze. Text and icons placed on it use [onPrimary].
+  static const Color primary = Color(0xFF8A5E38);
+  static const Color primaryDark = Color(0xFF5A3C22);
+  static const Color primaryLight = Color(0xFFD4A373);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+
+  // Highlights. [accent] is decorative only: it is too pale for text on cream.
+  static const Color accent = Color(0xFFC59B6D);
+  static const Color accentSecondary = Color(0xFFB9553A); // Terracotta
+
+  // Surfaces.
+  static const Color background = Color(0xFFFAF6F2);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color secondary = Color(0xFFF1E9E0);
+  static const Color divider = Color(0xFFEAE1D8);
+
+  // Status.
   static const Color error = Color(0xFFC94A4A);
-  static const Color success = Color(0xFF4E8D6B);
-  static const Color warning = Color(0xFFE5A93B);
-  static const Color textPrimary = Color(0xFF2C2219); // Deep Luxury Charcoal
-  static const Color textSecondary = Color(0xFF6E6053); // Muted Earth Gray
-  static const Color textTertiary = Color(0xFFA5978B); // Warm Taupe
-  static const Color glass = Color(0xCCFFFFFF);
-  static const Color divider = Color(0xFFEDE6DF);
-  static const Color heroOverlay = Color(0x66000000); // Overlay gradient color
+  static const Color success = Color(0xFF3F7A5A);
+  static const Color warning = Color(0xFF9A6412);
+
+  // Text.
+  static const Color textPrimary = Color(0xFF2C2219);
+  static const Color textSecondary = Color(0xFF6E6053);
+  static const Color textTertiary = Color(0xFF87786B);
+
+  static const LinearGradient primaryGradient = LinearGradient(
+    colors: [Color(0xFFB98458), primary],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  /// Darkens the lower part of a photo so white text stays readable.
+  static const LinearGradient photoScrim = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: [0, 0.35, 1],
+    colors: [Color(0x40000000), Color(0x0D000000), Color(0xD91E140C)],
+  );
+}
+
+class Corners {
+  static const double sm = 12;
+  static const double md = 18;
+  static const double lg = 26;
 }
 
 class Spacing {

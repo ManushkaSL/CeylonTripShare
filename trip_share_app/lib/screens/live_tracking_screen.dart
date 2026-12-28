@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:trip_share_app/services/location_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 /// Passenger view – shows the driver's live location on a Google Map
 /// for a specific tour.
@@ -99,11 +100,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
-        backgroundColor: DesignColors.surface,
-        elevation: 0.5,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: DesignColors.textPrimary),
           onPressed: () => Navigator.of(context).pop(),
@@ -115,7 +113,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               widget.tourName,
               style: const TextStyle(
                 color: DesignColors.textPrimary,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 fontSize: 16,
               ),
               maxLines: 1,
@@ -128,7 +126,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   height: 8,
                   decoration: BoxDecoration(
                     color: _isDriverOnline
-                        ? DesignColors.accent
+                        ? DesignColors.primary
                         : DesignColors.textSecondary,
                     shape: BoxShape.circle,
                   ),
@@ -139,7 +137,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     color: _isDriverOnline
-                        ? DesignColors.accent
+                        ? DesignColors.primary
                         : DesignColors.textSecondary,
                   ),
                 ),
@@ -207,15 +205,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
+        // Opaque: it floats over the map, which cannot be blurred reliably.
         color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: DesignColors.background.withOpacity(0.1),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: DesignColors.divider),
       ),
       child: _isDriverOnline
           ? Row(
@@ -243,7 +236,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         _driverName,
                         style: const TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           color: DesignColors.textPrimary,
                         ),
                       ),
@@ -291,7 +284,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         'LIVE',
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           color: DesignColors.success,
                           letterSpacing: 1.2,
                         ),
@@ -307,7 +300,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: DesignColors.divider.withOpacity(0.6),
+                    color: DesignColors.divider,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -326,7 +319,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         'Driver is offline',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           color: DesignColors.textPrimary,
                         ),
                       ),

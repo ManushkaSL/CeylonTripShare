@@ -7,6 +7,7 @@ import 'package:trip_share_app/models/tour.dart';
 import 'package:trip_share_app/screens/tour_detail_screen.dart';
 import 'package:trip_share_app/services/joined_tour_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 class BookingDetailsScreen extends StatefulWidget {
   final Tour tour;
@@ -129,14 +130,8 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
         booking?.tour.currentPassengerPrice ??
         0;
 
-    return Scaffold(
-      backgroundColor: DesignColors.background,
-      appBar: AppBar(
-        title: const Text('My Booking'),
-        backgroundColor: DesignColors.surface,
-        foregroundColor: DesignColors.textPrimary,
-        elevation: 0,
-      ),
+    return GlassScaffold(
+      appBar: AppBar(title: const Text('My Booking')),
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(color: DesignColors.primary),
@@ -154,7 +149,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                         widget.tour.name,
                         style: const TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w600,
                           color: DesignColors.textPrimary,
                         ),
                       ),
@@ -201,7 +196,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                           'Ride host contact',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w600,
                             color: DesignColors.textPrimary,
                           ),
                         ),
@@ -252,7 +247,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                         'Passenger count',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: DesignColors.textPrimary,
                         ),
                       ),
@@ -281,7 +276,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontSize: 28,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w600,
                                 color: DesignColors.primary,
                               ),
                             ),
@@ -304,7 +299,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                               : _savePassengerCount,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: DesignColors.primary,
-                            foregroundColor: Colors.white,
+                            foregroundColor: DesignColors.onPrimary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -315,12 +310,12 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                                   height: 22,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: DesignColors.onPrimary,
                                   ),
                                 )
                               : const Text(
                                   'Save Passenger Count',
-                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                  style: TextStyle(fontWeight: FontWeight.w600),
                                 ),
                         ),
                       ),
@@ -358,11 +353,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   Widget _detailCard({required Widget child}) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DesignColors.divider),
-      ),
+      decoration: glassBox(radius: 20),
       child: child,
     );
   }
@@ -403,7 +394,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
       style: IconButton.styleFrom(
         backgroundColor: DesignColors.primary,
         disabledBackgroundColor: DesignColors.divider,
-        foregroundColor: Colors.white,
+        foregroundColor: DesignColors.onPrimary,
       ),
     );
   }

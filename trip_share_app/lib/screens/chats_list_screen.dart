@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+
 import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/services/joined_tour_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/cached_tour_image.dart';
+import 'package:trip_share_app/widgets/glass.dart';
+import 'package:trip_share_app/widgets/login_dialog.dart';
 import 'package:trip_share_app/screens/chat_screen.dart';
 
 class ChatsListScreen extends StatefulWidget {
@@ -31,17 +34,13 @@ class _ChatsListScreenState extends State<ChatsListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
-        backgroundColor: DesignColors.surface.withOpacity(0.95),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
         title: const Text(
           'Chats',
           style: TextStyle(
             color: DesignColors.textPrimary,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 20,
           ),
         ),
@@ -83,26 +82,13 @@ class _ChatsListBodyState extends State<ChatsListBody> {
   @override
   Widget build(BuildContext context) {
     if (!_authService.isLoggedIn) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.lock_outline,
-              size: 64,
-              color: DesignColors.textSecondary.withOpacity(0.4),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Login required',
-              style: TextStyle(fontSize: 16, color: DesignColors.textSecondary),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Sign in to view your chats',
-              style: TextStyle(fontSize: 13, color: DesignColors.textSecondary),
-            ),
-          ],
+      return GlassMessage(
+        icon: Icons.lock_outline_rounded,
+        title: 'Login required',
+        message: 'Sign in to view your chats.',
+        action: GlassButton(
+          label: 'Sign In',
+          onPressed: () => LoginDialog.show(context),
         ),
       );
     }
@@ -119,46 +105,16 @@ class _ChatsListBodyState extends State<ChatsListBody> {
     final chats = uniqueChats.values.toList();
 
     return chats.isEmpty
-        ? Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.chat_bubble_outline,
-                  size: 64,
-                  color: DesignColors.textSecondary.withOpacity(0.4),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'No chats yet',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: DesignColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Join a tour to chat with passengers',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: DesignColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
+        ? const GlassMessage(
+            icon: Icons.forum_rounded,
+            title: 'No chats yet',
+            message: 'Join a tour to chat with its passengers.',
           )
         : ListView(
             physics: const ClampingScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
-                'Chats',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: DesignColors.textPrimary,
-                ),
-              ),
+              const Text('Your tour groups', style: AppTypography.subtitle),
               const SizedBox(height: 10),
               for (final jt in chats) _buildChatTile(context, jt),
             ],
@@ -168,89 +124,59 @@ class _ChatsListBodyState extends State<ChatsListBody> {
   Widget _buildChatTile(BuildContext context, JoinedTour jt) {
     final tour = jt.tour;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => ChatScreen(tour: tour)));
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      radius: 22,
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => ChatScreen(tour: tour))),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: SizedBox.square(
+              dimension: 56,
+              child: CachedTourImage(imageUrl: tour.imageUrl),
+            ),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: CachedNetworkImage(
-                    imageUrl: tour.imageUrl,
-                    width: 50,
-                    height: 50,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      width: 50,
-                      height: 50,
-                      color: DesignColors.primary.withOpacity(0.08),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      width: 50,
-                      height: 50,
-                      color: DesignColors.primary.withOpacity(0.08),
-                      child: const Icon(
-                        Icons.landscape,
-                        color: DesignColors.primary,
-                        size: 24,
-                      ),
-                    ),
+                Text(
+                  tour.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_formatTourDate(tour.startDate)}: ${tour.name}',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: DesignColors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                const SizedBox(height: 4),
+                FutureBuilder<int>(
+                  future: JoinedTourService().getPassengerCountForTour(tour.id),
+                  builder: (context, snapshot) {
+                    final count = snapshot.data ?? 0;
+                    return Text(
+                      '${_formatTourDate(tour.startDate)} · $count '
+                      '${count == 1 ? 'passenger' : 'passengers'}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: DesignColors.textSecondary,
                       ),
-                      const SizedBox(height: 2),
-                      FutureBuilder<int>(
-                        future: JoinedTourService().getPassengerCountForTour(
-                          tour.id,
-                        ),
-                        builder: (context, snapshot) {
-                          final count = snapshot.data ?? 0;
-                          return Text(
-                            '$count ${count == 1 ? 'passenger' : 'passengers'}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: DesignColors.textSecondary,
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.chat_bubble,
-                  size: 20,
-                  color: DesignColors.primary,
+                    );
+                  },
                 ),
               ],
             ),
           ),
-        ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: DesignColors.textSecondary,
+          ),
+        ],
       ),
     );
   }

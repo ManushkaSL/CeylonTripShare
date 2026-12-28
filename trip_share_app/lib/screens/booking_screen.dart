@@ -8,6 +8,7 @@ import 'package:trip_share_app/services/pricing_service.dart';
 import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/widgets/login_dialog.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 class BookingScreen extends StatefulWidget {
   final Tour tour;
@@ -346,7 +347,7 @@ class _BookingScreenState extends State<BookingScreen> {
         barrierDismissible: false,
         builder: (_) {
           final dialog = AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: DesignColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
@@ -361,7 +362,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 Text(
                   'Booking Confirmed!',
                   style: TextStyle(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     fontSize: 22,
                     color: DesignColors.textPrimary,
                   ),
@@ -380,37 +381,12 @@ class _BookingScreenState extends State<BookingScreen> {
             ),
             actionsAlignment: MainAxisAlignment.center,
             actions: [
-              Container(
-                width: 140,
-                height: 44,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [DesignColors.primary, DesignColors.primaryDark],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop(); // Dismiss dialog
-                    Navigator.of(context).pop(); // Exit booking
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Great',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
+              GlassButton(
+                label: 'Great',
+                onPressed: () {
+                  Navigator.of(context).pop(); // Dismiss dialog
+                  Navigator.of(context).pop(); // Exit booking
+                },
               ),
             ],
           );
@@ -436,12 +412,8 @@ class _BookingScreenState extends State<BookingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
@@ -450,12 +422,11 @@ class _BookingScreenState extends State<BookingScreen> {
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        centerTitle: true,
         title: const Text(
           'Book Your Safari',
           style: TextStyle(
             color: DesignColors.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w600,
             fontSize: 18,
             letterSpacing: 0.2,
           ),
@@ -472,29 +443,22 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 24),
 
             if (widget.tour.status == TourStatus.idle) ...[
-              _buildSectionTitle('SELECT TOUR DATE'),
+              _buildSectionTitle('Select tour date'),
               const SizedBox(height: 10),
               _buildTourDateSection(),
               const SizedBox(height: 24),
-              _buildSectionTitle('TOUR VISIBILITY'),
+              _buildSectionTitle('Tour visibility'),
               const SizedBox(height: 10),
               _buildTourVisibilitySection(),
               const SizedBox(height: 24),
             ],
 
             // Group details counter card
-            _buildSectionTitle('TRAVELERS'),
+            _buildSectionTitle('Travelers'),
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: DesignColors.divider.withOpacity(0.8),
-                  width: 1.2,
-                ),
-              ),
+              decoration: glassBox(radius: 22),
               child: Column(
                 children: [
                   _buildCounter('Adults (Above 12 yrs)', _adults, 1, (v) {
@@ -523,7 +487,7 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 24),
 
             // Contact Info
-            _buildSectionTitle('CONTACT DETAILS'),
+            _buildSectionTitle('Contact details'),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -538,38 +502,7 @@ class _BookingScreenState extends State<BookingScreen> {
                       fontWeight: FontWeight.w600,
                       color: DesignColors.textPrimary,
                     ),
-                    decoration: InputDecoration(
-                      labelText: 'Code',
-                      labelStyle: const TextStyle(
-                        color: DesignColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: DesignColors.divider,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: DesignColors.divider,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: DesignColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 14,
-                      ),
-                    ),
+                    decoration: InputDecoration(labelText: 'Code'),
                     onChanged: (v) => setState(() => _countryCode = v),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
@@ -588,39 +521,10 @@ class _BookingScreenState extends State<BookingScreen> {
                     ),
                     decoration: InputDecoration(
                       labelText: 'Phone Number',
-                      labelStyle: const TextStyle(
-                        color: DesignColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
                       prefixIcon: const Icon(
                         Icons.phone_iphone_rounded,
                         color: DesignColors.primary,
                         size: 20,
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: DesignColors.divider,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: DesignColors.divider,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: DesignColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
                       ),
                     ),
                     validator: (v) {
@@ -637,7 +541,7 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 24),
 
             // Pickup location
-            _buildSectionTitle('PICKUP LOCATION'),
+            _buildSectionTitle('Pickup location'),
             const SizedBox(height: 10),
             TextFormField(
               controller: _pickupController,
@@ -648,35 +552,10 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
               decoration: InputDecoration(
                 labelText: 'Hotel Name / Address',
-                labelStyle: const TextStyle(
-                  color: DesignColors.textSecondary,
-                  fontWeight: FontWeight.w500,
-                ),
                 prefixIcon: const Icon(
                   Icons.hotel_rounded,
                   color: DesignColors.primary,
                   size: 20,
-                ),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: DesignColors.divider),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: DesignColors.divider),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: DesignColors.primary,
-                    width: 1.5,
-                  ),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
                 ),
               ),
               validator: (v) {
@@ -688,13 +567,13 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 24),
 
             // Real-time pricing details card (luxury receipt design)
-            _buildSectionTitle('PRICING SUMMARY'),
+            _buildSectionTitle('Pricing summary'),
             const SizedBox(height: 10),
             _buildPricingCard(),
             const SizedBox(height: 24),
 
             // Card details
-            _buildSectionTitle('PAYMENT DETAIL'),
+            _buildSectionTitle('Payment detail'),
             const SizedBox(height: 10),
             _buildCardDetailsSection(),
             const SizedBox(height: 20),
@@ -703,57 +582,12 @@ class _BookingScreenState extends State<BookingScreen> {
             _buildPolicyCheckbox(),
             const SizedBox(height: 28),
 
-            // Confirm Submit Button (luxury gradient)
-            SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [DesignColors.primary, DesignColors.primaryDark],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: DesignColors.primary.withOpacity(0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton(
-                  onPressed: _isSubmitting ? null : _confirmBooking,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          widget.tour.status == TourStatus.idle
-                              ? 'Start Tour Adventure'
-                              : 'Confirm Booking Reservation',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                ),
-              ),
+            GlassButton(
+              label: widget.tour.status == TourStatus.idle
+                  ? 'Start Tour Adventure'
+                  : 'Confirm Booking Reservation',
+              loading: _isSubmitting,
+              onPressed: _confirmBooking,
             ),
           ],
         ),
@@ -820,11 +654,7 @@ class _BookingScreenState extends State<BookingScreen> {
     }
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DesignColors.divider, width: 1.2),
-      ),
+      decoration: glassBox(radius: 20),
       child: Column(
         children: [
           _buildVisibilityOption(
@@ -880,7 +710,7 @@ class _BookingScreenState extends State<BookingScreen> {
                     title,
                     style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: DesignColors.textPrimary,
                     ),
                   ),
@@ -914,21 +744,7 @@ class _BookingScreenState extends State<BookingScreen> {
   Widget _buildTourHeader() {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: DesignColors.divider.withOpacity(0.7),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: glassBox(radius: 20),
       child: Row(
         children: [
           ClipRRect(
@@ -958,7 +774,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   widget.tour.name,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: DesignColors.textPrimary,
                     letterSpacing: -0.2,
                   ),
@@ -967,10 +783,11 @@ class _BookingScreenState extends State<BookingScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatMoney(widget.tour.price)} per person',
+                  '${_formatMoney(widget.tour.fullTourPrice)} '
+                  '${_isFixedPricing ? 'for the whole tour' : 'per person'}',
                   style: const TextStyle(
                     fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: DesignColors.primary,
                   ),
                 ),
@@ -1007,10 +824,9 @@ class _BookingScreenState extends State<BookingScreen> {
       child: Text(
         title,
         style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
-          color: DesignColors.textSecondary,
-          letterSpacing: 1.2,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: DesignColors.textPrimary,
         ),
       ),
     );
@@ -1021,16 +837,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: _selectedTourDate == null
-              ? DesignColors.divider.withOpacity(0.8)
-              : DesignColors.primary.withOpacity(0.45),
-          width: 1.2,
-        ),
-      ),
+      decoration: glassBox(radius: 20),
       child: Column(
         children: [
           InkWell(
@@ -1039,7 +846,7 @@ class _BookingScreenState extends State<BookingScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFBF8F4),
+                color: DesignColors.surface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: DesignColors.divider),
               ),
@@ -1097,7 +904,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   fixedTime.format(context),
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: DesignColors.textPrimary,
                   ),
                 ),
@@ -1167,8 +974,8 @@ class _BookingScreenState extends State<BookingScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: value > min
-                  ? DesignColors.secondary.withOpacity(0.4)
-                  : DesignColors.divider.withOpacity(0.5),
+                  ? DesignColors.secondary
+                  : DesignColors.divider,
               border: Border.all(
                 color: value > min
                     ? DesignColors.primary.withOpacity(0.3)
@@ -1191,7 +998,7 @@ class _BookingScreenState extends State<BookingScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: DesignColors.textPrimary,
             ),
           ),
@@ -1205,8 +1012,8 @@ class _BookingScreenState extends State<BookingScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: _totalPersons < max
-                  ? DesignColors.secondary.withOpacity(0.4)
-                  : DesignColors.divider.withOpacity(0.5),
+                  ? DesignColors.secondary
+                  : DesignColors.divider,
               border: Border.all(
                 color: _totalPersons < max
                     ? DesignColors.primary.withOpacity(0.3)
@@ -1229,14 +1036,7 @@ class _BookingScreenState extends State<BookingScreen> {
   Widget _buildPricingCard() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: DesignColors.divider.withOpacity(0.8),
-          width: 1.2,
-        ),
-      ),
+      decoration: glassBox(radius: 22),
       child: Column(
         children: [
           if (_isLoadingPricing) ...[
@@ -1374,7 +1174,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 _isFixedPricing ? 'Your Current Share' : 'Total Amount',
                 style: const TextStyle(
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: DesignColors.textPrimary,
                 ),
               ),
@@ -1382,7 +1182,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 _formatMoney(_totalPrice),
                 style: const TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   color: DesignColors.primary,
                 ),
               ),
@@ -1411,7 +1211,7 @@ class _BookingScreenState extends State<BookingScreen> {
           price,
           style: TextStyle(
             fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: accented
                 ? DesignColors.accentSecondary
                 : DesignColors.textPrimary,
@@ -1458,7 +1258,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   style: TextStyle(
                     fontSize: 12.5,
                     color: DesignColors.primary,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,
                     decorationColor: DesignColors.primary.withOpacity(0.5),
                   ),
@@ -1474,14 +1274,7 @@ class _BookingScreenState extends State<BookingScreen> {
   Widget _buildCardDetailsSection() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: DesignColors.divider.withOpacity(0.8),
-          width: 1.2,
-        ),
-      ),
+      decoration: glassBox(radius: 22),
       child: Column(
         children: [
           // Card Holder
@@ -1494,35 +1287,10 @@ class _BookingScreenState extends State<BookingScreen> {
             ),
             decoration: InputDecoration(
               labelText: 'Cardholder Name',
-              labelStyle: const TextStyle(
-                color: DesignColors.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
               prefixIcon: const Icon(
                 Icons.person_outline_rounded,
                 color: DesignColors.primary,
                 size: 20,
-              ),
-              filled: true,
-              fillColor: const Color(0xFFFBF8F4),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: DesignColors.divider),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: DesignColors.divider),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: DesignColors.primary,
-                  width: 1.5,
-                ),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
               ),
             ),
             validator: (v) => (v == null || v.trim().isEmpty)
@@ -1542,37 +1310,12 @@ class _BookingScreenState extends State<BookingScreen> {
             ),
             decoration: InputDecoration(
               labelText: 'Card Number',
-              labelStyle: const TextStyle(
-                color: DesignColors.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
               prefixIcon: const Icon(
                 Icons.credit_card_rounded,
                 color: DesignColors.primary,
                 size: 20,
               ),
               counterText: '',
-              filled: true,
-              fillColor: const Color(0xFFFBF8F4),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: DesignColors.divider),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: DesignColors.divider),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: DesignColors.primary,
-                  width: 1.5,
-                ),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
-              ),
             ),
             validator: (v) => (v == null || v.trim().length < 15)
                 ? 'Please enter a valid card number'
@@ -1592,36 +1335,11 @@ class _BookingScreenState extends State<BookingScreen> {
                     color: DesignColors.textPrimary,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Expiry MM/YY',
-                    labelStyle: const TextStyle(
-                      color: DesignColors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    labelText: 'MM/YY',
                     prefixIcon: const Icon(
                       Icons.date_range_rounded,
                       color: DesignColors.primary,
                       size: 20,
-                    ),
-                    filled: true,
-                    fillColor: const Color(0xFFFBF8F4),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: DesignColors.divider),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: DesignColors.divider),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: DesignColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
                     ),
                   ),
                   validator: (v) =>
@@ -1642,37 +1360,12 @@ class _BookingScreenState extends State<BookingScreen> {
                   ),
                   decoration: InputDecoration(
                     labelText: 'CVV Code',
-                    labelStyle: const TextStyle(
-                      color: DesignColors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
                     prefixIcon: const Icon(
                       Icons.security_rounded,
                       color: DesignColors.primary,
                       size: 20,
                     ),
                     counterText: '',
-                    filled: true,
-                    fillColor: const Color(0xFFFBF8F4),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: DesignColors.divider),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: DesignColors.divider),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: DesignColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
                   ),
                   validator: (v) =>
                       (v == null || v.trim().length < 3) ? 'Required' : null,

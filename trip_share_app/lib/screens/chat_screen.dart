@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 import 'package:trip_share_app/models/tour.dart';
 import 'package:trip_share_app/services/chat_service.dart';
 import 'package:trip_share_app/services/auth_service.dart';
@@ -82,7 +83,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: DesignColors.error),
             child: const Text('Delete'),
           ),
         ],
@@ -122,12 +123,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
-        backgroundColor: DesignColors.surface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: DesignColors.textPrimary),
           onPressed: () => Navigator.of(context).pop(),
@@ -147,7 +144,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         '${_formatTourDate(widget.tour.startDate)}: ${widget.tour.name}',
                         style: const TextStyle(
                           color: DesignColors.textPrimary,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           fontSize: 16,
                         ),
                         maxLines: 1,
@@ -209,23 +206,13 @@ class _ChatScreenState extends State<ChatScreen> {
               builder: (context, snapshot) {
                 // Handle errors
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          size: 48,
-                          color: Colors.red,
-                        ),
-                        const SizedBox(height: 16),
-                        const Text('Error loading messages'),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: () => setState(() {}),
-                          child: const Text('Retry'),
-                        ),
-                      ],
+                  return GlassMessage(
+                    icon: Icons.error_outline_rounded,
+                    title: 'Messages could not be loaded',
+                    message: 'Check your internet connection and try again.',
+                    action: OutlinedButton(
+                      onPressed: () => setState(() {}),
+                      child: const Text('Retry'),
                     ),
                   );
                 }
@@ -234,33 +221,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
                 // Show empty state if no messages
                 if (messages.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.chat_bubble_outline,
-                          size: 48,
-                          color: Colors.grey,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No messages yet',
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Be the first to start the conversation!',
-                          style: TextStyle(
-                            color: Colors.grey[500],
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
+                  return const GlassMessage(
+                    icon: Icons.forum_rounded,
+                    title: 'No messages yet',
+                    message: 'Be the first to start the conversation!',
                   );
                 }
 
@@ -299,15 +263,9 @@ class _ChatScreenState extends State<ChatScreen> {
               12,
               8 + MediaQuery.of(context).padding.bottom,
             ),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: DesignColors.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 8,
-                  offset: const Offset(0, -2),
-                ),
-              ],
+              border: Border(top: BorderSide(color: DesignColors.divider)),
             ),
             child: Row(
               children: [
@@ -315,7 +273,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: DesignColors.divider.withValues(alpha: 0.6),
+                      color: DesignColors.divider,
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: TextField(
@@ -327,7 +285,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         hintStyle: const TextStyle(
                           color: DesignColors.textSecondary,
                         ),
+                        filled: false,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: 10,
                         ),
@@ -347,7 +308,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                     child: const Icon(
                       Icons.send,
-                      color: Colors.white,
+                      color: DesignColors.onPrimary,
                       size: 20,
                     ),
                   ),
@@ -385,7 +346,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   userInitial,
                   style: const TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: DesignColors.primary,
                   ),
                 ),
@@ -408,7 +369,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1B5E20),
+                          color: DesignColors.primary,
                         ),
                       ),
                     ),
@@ -420,26 +381,22 @@ class _ChatScreenState extends State<ChatScreen> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isMe ? DesignColors.primary : DesignColors.surface,
+                      gradient: isMe ? DesignColors.primaryGradient : null,
+                      color: isMe ? null : DesignColors.secondary,
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(16),
                         topRight: const Radius.circular(16),
                         bottomLeft: Radius.circular(isMe ? 16 : 4),
                         bottomRight: Radius.circular(isMe ? 4 : 16),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 3,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
                     ),
                     child: Text(
                       msg.text,
                       style: TextStyle(
                         fontSize: 15,
-                        color: isMe ? Colors.white : DesignColors.textPrimary,
+                        color: isMe
+                            ? DesignColors.onPrimary
+                            : DesignColors.textPrimary,
                         height: 1.3,
                       ),
                     ),
@@ -452,7 +409,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       _formatMessageTime(msg.timestamp),
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey.shade600,
+                        color: DesignColors.textTertiary,
                       ),
                     ),
                   ),
@@ -477,7 +434,7 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.copy, color: Color(0xFF1B5E20)),
+              leading: const Icon(Icons.copy, color: DesignColors.primary),
               title: const Text('Copy'),
               onTap: () {
                 Navigator.pop(ctx);
@@ -486,10 +443,10 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             if (msg.isMe)
               ListTile(
-                leading: const Icon(Icons.delete, color: Colors.red),
+                leading: const Icon(Icons.delete, color: DesignColors.error),
                 title: const Text(
                   'Delete',
-                  style: TextStyle(color: Colors.red),
+                  style: TextStyle(color: DesignColors.error),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);

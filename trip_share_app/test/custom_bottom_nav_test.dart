@@ -28,7 +28,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Bookings'));
+    await tester.tap(find.byTooltip('Bookings'));
     expect(destination, 3);
 
     await tester.tap(find.byIcon(Icons.add_road_rounded));

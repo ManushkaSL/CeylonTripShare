@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
-/// Floating navigation used by the main customer shell.
-///
-/// The middle action is kept separate from the four regular destinations so it
-/// can sit above the navigation surface without squeezing or overflowing its
-/// label row.
+/// Compact frosted pill that floats over the page. The current destination
+/// expands to show its name; the others are icons with tooltips.
 class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -18,168 +16,94 @@ class CustomBottomNav extends StatelessWidget {
     required this.onCenterTap,
   });
 
+  static const _items = [
+    (Icons.home_rounded, 'Home'),
+    (Icons.chat_bubble_outline_rounded, 'Chats'),
+    (Icons.add_road_rounded, 'Offer a ride'),
+    (Icons.luggage_outlined, 'Bookings'),
+    (Icons.person_outline_rounded, 'Profile'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: SizedBox(
-          height: 82,
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                height: 64,
-                decoration: BoxDecoration(
-                  color: DesignColors.surface,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: DesignColors.divider),
-                  boxShadow: [
-                    BoxShadow(
-                      color: DesignColors.primaryDark.withValues(alpha: 0.18),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Align(
+        heightFactor: 1,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x2E5A3C22),
+                  blurRadius: 26,
+                  offset: Offset(0, 10),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _NavItem(
-                        icon: Icons.home_rounded,
-                        label: 'Home',
-                        selected: currentIndex == 0,
-                        onTap: () => onTap(0),
-                      ),
-                    ),
-                    Expanded(
-                      child: _NavItem(
-                        icon: Icons.chat_bubble_outline_rounded,
-                        label: 'Chats',
-                        selected: currentIndex == 1,
-                        onTap: () => onTap(1),
-                      ),
-                    ),
-                    const SizedBox(width: 70),
-                    Expanded(
-                      child: _NavItem(
-                        icon: Icons.luggage_outlined,
-                        label: 'Bookings',
-                        selected: currentIndex == 3,
-                        onTap: () => onTap(3),
-                      ),
-                    ),
-                    Expanded(
-                      child: _NavItem(
-                        icon: Icons.person_outline_rounded,
-                        label: 'Profile',
-                        selected: currentIndex == 4,
-                        onTap: () => onTap(4),
-                      ),
-                    ),
-                  ],
-                ),
+              ],
+            ),
+            child: FrostedGlass(
+              radius: BorderRadius.circular(30),
+              sigma: 22,
+              padding: const EdgeInsets.all(6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (index, (icon, label)) in _items.indexed)
+                    _item(index, icon, label),
+                ],
               ),
-              Positioned(
-                top: 0,
-                child: Semantics(
-                  button: true,
-                  selected: currentIndex == 2,
-                  label: 'Offer a ride',
-                  child: GestureDetector(
-                    onTap: onCenterTap,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: [
-                            DesignColors.primary,
-                            DesignColors.primaryDark,
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        border: Border.all(
-                          color: DesignColors.surface,
-                          width: 5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: DesignColors.primaryDark.withValues(
-                              alpha: currentIndex == 2 ? 0.42 : 0.30,
-                            ),
-                            blurRadius: currentIndex == 2 ? 18 : 14,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.add_road_rounded,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
-}
 
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: 64,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 21,
-              color: selected
-                  ? DesignColors.primary
-                  : DesignColors.textTertiary,
+  Widget _item(int index, IconData icon, String label) {
+    final selected = currentIndex == index;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          onTap: index == 2 ? onCenterTap : () => onTap(index),
+          borderRadius: BorderRadius.circular(24),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOut,
+            height: 48,
+            padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 13),
+            decoration: BoxDecoration(
+              color: selected ? DesignColors.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(24),
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.fade,
-              softWrap: false,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected
-                    ? DesignColors.primary
-                    : DesignColors.textTertiary,
-              ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 22,
+                  color: selected
+                      ? DesignColors.onPrimary
+                      : DesignColors.textPrimary,
+                ),
+                if (selected) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: DesignColors.onPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

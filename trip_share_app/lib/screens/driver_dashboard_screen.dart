@@ -5,6 +5,7 @@ import 'package:trip_share_app/screens/chat_screen.dart';
 import 'package:trip_share_app/screens/driver_tour_details_screen.dart';
 import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 class DriverDashboardScreen extends StatefulWidget {
   const DriverDashboardScreen({super.key});
@@ -21,18 +22,14 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: DesignColors.surface,
-        foregroundColor: DesignColors.textPrimary,
-        elevation: 0,
         title: Text(switch (_selectedIndex) {
           0 => 'Dashboard',
           1 => 'Driver Chat',
           _ => 'Driver Profile',
-        }, style: const TextStyle(fontWeight: FontWeight.w900)),
+        }, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: IndexedStack(
         index: _selectedIndex,
@@ -41,7 +38,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         backgroundColor: DesignColors.surface,
-        indicatorColor: DesignColors.primary.withOpacity(0.14),
+        indicatorColor: DesignColors.primary.withValues(alpha: 0.18),
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
         },
@@ -276,7 +273,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                     ? 'Filter by date'
                     : 'Showing ${_formatDate(_selectedDate!)}',
                 style: TextStyle(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: _selectedDate == null
                       ? DesignColors.textSecondary
                       : DesignColors.primary,
@@ -331,158 +328,130 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
   }
 
   Widget _buildTourCard(_DriverTourAssignment assignment) {
-    return Card(
+    return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      color: DesignColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: DesignColors.divider),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => DriverTourDetailsScreen(
-                instanceId: assignment.instanceId,
-                templateTourId: assignment.templateTourId,
-                tourName: assignment.tourName,
-                startDate: assignment.startDate,
-                passengerCount: assignment.passengerCount,
-                passengers: assignment.passengers,
-                bookingIds: assignment.bookingIds,
-              ),
+      padding: const EdgeInsets.all(16),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => DriverTourDetailsScreen(
+              instanceId: assignment.instanceId,
+              templateTourId: assignment.templateTourId,
+              tourName: assignment.tourName,
+              startDate: assignment.startDate,
+              passengerCount: assignment.passengerCount,
+              passengers: assignment.passengers,
+              bookingIds: assignment.bookingIds,
             ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: DesignColors.primary.withOpacity(0.11),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.directions_bus_rounded,
-                  color: DesignColors.primary,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      assignment.tourName,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: DesignColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _cardInfo(
-                      Icons.calendar_month_rounded,
-                      _formatDateTime(assignment.startDate),
-                    ),
-                    const SizedBox(height: 7),
-                    _cardInfo(
-                      Icons.groups_rounded,
-                      '${assignment.passengerCount} '
-                      '${assignment.passengerCount == 1 ? 'passenger' : 'passengers'}',
-                    ),
-                  ],
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(top: 14),
-                child: Icon(
-                  Icons.chevron_right_rounded,
-                  color: DesignColors.textSecondary,
-                ),
-              ),
-            ],
           ),
-        ),
+        );
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: DesignColors.primary.withOpacity(0.11),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.directions_bus_rounded,
+              color: DesignColors.primary,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  assignment.tourName,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: DesignColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _cardInfo(
+                  Icons.calendar_month_rounded,
+                  _formatDateTime(assignment.startDate),
+                ),
+                const SizedBox(height: 7),
+                _cardInfo(
+                  Icons.groups_rounded,
+                  '${assignment.passengerCount} '
+                  '${assignment.passengerCount == 1 ? 'passenger' : 'passengers'}',
+                ),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 14),
+            child: Icon(
+              Icons.chevron_right_rounded,
+              color: DesignColors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildChatCard(_DriverTourAssignment assignment) {
-    return Card(
+    return GlassCard(
       margin: const EdgeInsets.only(bottom: 10),
-      elevation: 0,
-      color: DesignColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: DesignColors.divider),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => ChatScreen(tour: assignment.toTour()),
-            ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: DesignColors.primary.withOpacity(0.11),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.forum_rounded,
-                  color: DesignColors.primary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${_formatDate(assignment.startDate)}: '
-                      '${assignment.tourName}',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: DesignColors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '${assignment.passengerCount} '
-                      '${assignment.passengerCount == 1 ? 'passenger' : 'passengers'}',
-                      style: const TextStyle(
-                        color: DesignColors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: DesignColors.primary,
-              ),
-            ],
+      padding: const EdgeInsets.all(14),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ChatScreen(tour: assignment.toTour()),
           ),
-        ),
+        );
+      },
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: DesignColors.primary.withOpacity(0.11),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(Icons.forum_rounded, color: DesignColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${_formatDate(assignment.startDate)}: '
+                  '${assignment.tourName}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: DesignColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  '${assignment.passengerCount} '
+                  '${assignment.passengerCount == 1 ? 'passenger' : 'passengers'}',
+                  style: const TextStyle(
+                    color: DesignColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: DesignColors.primary),
+        ],
       ),
     );
   }
@@ -518,7 +487,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                 : _auth.userName.substring(0, 1).toUpperCase(),
             style: const TextStyle(
               fontSize: 30,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: DesignColors.primary,
             ),
           ),
@@ -529,7 +498,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 21,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w600,
             color: DesignColors.textPrimary,
           ),
         ),
@@ -561,10 +530,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
   Widget _inlineEmptyState(IconData icon, String message) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-      decoration: BoxDecoration(
-        color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: glassBox(radius: 20),
       child: Column(
         children: [
           Icon(icon, size: 42, color: DesignColors.textSecondary),
@@ -600,7 +566,7 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: DesignColors.textPrimary,
               ),
             ),

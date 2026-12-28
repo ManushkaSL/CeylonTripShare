@@ -4,6 +4,7 @@ import 'package:trip_share_app/screens/chat_screen.dart';
 import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/services/community_ride_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 import 'package:trip_share_app/widgets/login_dialog.dart';
 
 class CommunityRidesBody extends StatefulWidget {
@@ -188,36 +189,15 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
   Widget build(BuildContext context) {
     final auth = AuthService();
     if (!auth.isLoggedIn) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.route_rounded,
-                size: 64,
-                color: DesignColors.primary,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Offer your available seats',
-                style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Sign in to submit a Community Ride for administrator approval.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: DesignColors.textSecondary),
-              ),
-              const SizedBox(height: 22),
-              ElevatedButton.icon(
-                onPressed: () => LoginDialog.show(context),
-                icon: const Icon(Icons.login_rounded),
-                label: const Text('Sign In'),
-              ),
-            ],
-          ),
+      return GlassMessage(
+        icon: Icons.route_rounded,
+        title: 'Offer your available seats',
+        message:
+            'Sign in to submit a Community Ride for administrator approval.',
+        action: GlassButton(
+          label: 'Sign In',
+          icon: Icons.login_rounded,
+          onPressed: () => LoginDialog.show(context),
         ),
       );
     }
@@ -232,61 +212,27 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
   }
 
   Widget _buildRideHeader() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [DesignColors.primary, DesignColors.primaryDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: DesignColors.primary.withValues(alpha: 0.24),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+    return const GlassCard(
+      margin: EdgeInsets.fromLTRB(16, 4, 16, 12),
+      padding: EdgeInsets.all(16),
       child: Row(
         children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-            ),
-            child: const Icon(
-              Icons.route_rounded,
-              color: DesignColors.primaryLight,
-              size: 27,
-            ),
-          ),
-          const SizedBox(width: 14),
+          GlassIconTile(Icons.route_rounded, size: 50),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Share your journey',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.25,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 3),
                 Text(
                   'Offer spare seats and travel together.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.75),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                    color: DesignColors.textSecondary,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -308,17 +254,8 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
             duration: const Duration(milliseconds: 220),
             height: 45,
             decoration: BoxDecoration(
-              color: selected ? Colors.white : Colors.transparent,
+              gradient: selected ? DesignColors.primaryGradient : null,
               borderRadius: BorderRadius.circular(14),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: DesignColors.primaryDark.withValues(alpha: 0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -327,7 +264,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                   icon,
                   size: 18,
                   color: selected
-                      ? DesignColors.primary
+                      ? DesignColors.onPrimary
                       : DesignColors.textSecondary,
                 ),
                 const SizedBox(width: 7),
@@ -335,10 +272,10 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                   label,
                   style: TextStyle(
                     color: selected
-                        ? DesignColors.textPrimary
+                        ? DesignColors.onPrimary
                         : DesignColors.textSecondary,
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -352,7 +289,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: DesignColors.secondary.withValues(alpha: 0.55),
+        color: DesignColors.secondary,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -548,58 +485,13 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
               ],
               Expanded(
                 flex: _formStep == 0 ? 1 : 2,
-                child: Container(
-                  height: 52,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [DesignColors.primary, DesignColors.primaryDark],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: DesignColors.primary.withValues(alpha: 0.22),
-                        blurRadius: 14,
-                        offset: const Offset(0, 7),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton.icon(
-                    onPressed: _submitting
-                        ? null
-                        : _formStep == 3
-                        ? _submit
-                        : _continueForm,
-                    icon: _submitting
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Icon(
-                            _formStep == 3
-                                ? Icons.send_rounded
-                                : Icons.arrow_forward_rounded,
-                          ),
-                    label: Text(
-                      _submitting
-                          ? 'Submitting...'
-                          : _formStep == 3
-                          ? 'Submit for Approval'
-                          : 'Continue',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ),
+                child: GlassButton(
+                  label: _formStep == 3 ? 'Submit for Approval' : 'Continue',
+                  icon: _formStep == 3
+                      ? Icons.send_rounded
+                      : Icons.arrow_forward_rounded,
+                  loading: _submitting,
+                  onPressed: _formStep == 3 ? _submit : _continueForm,
                 ),
               ),
             ],
@@ -639,7 +531,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                             : DesignColors.textTertiary,
                         fontSize: 10,
                         fontWeight: index == _formStep
-                            ? FontWeight.w800
+                            ? FontWeight.w600
                             : FontWeight.w600,
                       ),
                     ),
@@ -657,23 +549,16 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
   Widget _buildRidePreview() {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF5EADF), Color(0xFFFFFBF7)],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: DesignColors.primary.withValues(alpha: 0.16)),
-      ),
+      decoration: glassBox(borderColor: DesignColors.primary),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'RIDE PREVIEW',
+            'Ride preview',
             style: TextStyle(
               color: DesignColors.primary,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.1,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 10),
@@ -684,7 +569,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                   _origin.text.isEmpty ? 'From' : _origin.text,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -701,7 +586,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                   textAlign: TextAlign.end,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -733,14 +618,10 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
         }
         final rides = snapshot.data ?? const [];
         if (rides.isEmpty) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(28),
-              child: Text(
-                'You have not offered any rides yet.',
-                style: TextStyle(color: DesignColors.textSecondary),
-              ),
-            ),
+          return const GlassMessage(
+            icon: Icons.directions_car_filled_rounded,
+            title: 'No rides yet',
+            message: 'You have not offered any rides yet.',
           );
         }
         return ListView.separated(
@@ -757,7 +638,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
     final color = switch (ride.approvalStatus) {
       'approved' => DesignColors.success,
       'rejected' => DesignColors.error,
-      _ => Colors.orange.shade700,
+      _ => DesignColors.warning,
     };
     final label = switch (ride.approvalStatus) {
       'approved' => 'APPROVED',
@@ -767,18 +648,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: DesignColors.divider.withValues(alpha: 0.8)),
-        boxShadow: [
-          BoxShadow(
-            color: DesignColors.primaryDark.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 9),
-          ),
-        ],
-      ),
+      decoration: glassBox(radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -789,7 +659,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                   '${ride.origin} → ${ride.destination}',
                   style: const TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -806,7 +676,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                         ? DesignColors.error
                         : color,
                     fontSize: 10,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -815,10 +685,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: DesignColors.background,
-              borderRadius: BorderRadius.circular(16),
-            ),
+            decoration: glassBox(radius: 20),
             child: Row(
               children: [
                 const Icon(
@@ -904,7 +771,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
-        color: DesignColors.secondary.withValues(alpha: 0.55),
+        color: DesignColors.secondary,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -933,18 +800,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: DesignColors.divider.withValues(alpha: 0.8)),
-        boxShadow: [
-          BoxShadow(
-            color: DesignColors.primaryDark.withValues(alpha: 0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: glassBox(radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -954,7 +810,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: DesignColors.secondary.withValues(alpha: 0.65),
+                  color: DesignColors.secondary,
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Icon(icon, color: DesignColors.primary, size: 20),
@@ -964,7 +820,7 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
                 title,
                 style: const TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.1,
                 ),
               ),
@@ -991,41 +847,14 @@ class _CommunityRidesBodyState extends State<CommunityRidesBody> {
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator ?? (required ? _required : null),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        filled: true,
-        fillColor: DesignColors.background.withValues(alpha: 0.7),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 15,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide(
-            color: DesignColors.divider.withValues(alpha: 0.9),
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: DesignColors.primary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: DesignColors.error),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: DesignColors.error, width: 1.5),
-        ),
-      ),
+      decoration: InputDecoration(labelText: label, hintText: hint),
     );
   }
 
   Widget _dateTile(String label, DateTime value, VoidCallback onTap) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      tileColor: DesignColors.background.withValues(alpha: 0.7),
+      tileColor: DesignColors.surface,
       leading: Container(
         width: 40,
         height: 40,

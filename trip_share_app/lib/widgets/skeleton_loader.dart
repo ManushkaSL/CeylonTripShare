@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trip_share_app/theme/design_system.dart';
 
 class SkeletonLoader extends StatefulWidget {
   final double height;
@@ -42,7 +43,7 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
         width: widget.width,
         height: widget.height,
         decoration: BoxDecoration(
-          color: Colors.grey.shade300,
+          color: DesignColors.secondary,
           borderRadius: widget.radius ?? BorderRadius.circular(8),
         ),
       ),

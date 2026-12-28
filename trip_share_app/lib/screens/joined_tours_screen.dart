@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:trip_share_app/screens/booking_details_screen.dart';
@@ -7,6 +6,8 @@ import 'package:trip_share_app/services/auth_service.dart';
 import 'package:trip_share_app/services/dynamic_link_service.dart';
 import 'package:trip_share_app/services/joined_tour_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/cached_tour_image.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 class JoinedToursScreen extends StatefulWidget {
   const JoinedToursScreen({super.key});
@@ -34,16 +35,13 @@ class _JoinedToursScreenState extends State<JoinedToursScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
-        backgroundColor: DesignColors.surface.withOpacity(0.8),
-        elevation: 0,
         title: const Text(
           'My Bookings',
           style: TextStyle(
             color: DesignColors.textPrimary,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 20,
           ),
         ),
@@ -91,40 +89,18 @@ class _JoinedToursBodyState extends State<JoinedToursBody> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
-            child: CircularProgressIndicator(color: DesignColors.accent),
+            child: CircularProgressIndicator(color: DesignColors.primary),
           );
         }
 
         final joined = snapshot.data ?? [];
 
         return joined.isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.luggage_outlined,
-                      size: 64,
-                      color: DesignColors.textSecondary.withOpacity(0.4),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'No bookings yet',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: DesignColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Book a tour from the home screen',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: DesignColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+            ? const GlassMessage(
+                icon: Icons.luggage_rounded,
+                title: 'No bookings yet',
+                message:
+                    'Book a tour from the home screen and it will appear here.',
               )
             : ListView.builder(
                 physics: const ClampingScrollPhysics(),
@@ -152,297 +128,128 @@ class _JoinedTourCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tour = joinedTour.tour;
+    final isLive = joinedTour.isLiveLocationAvailable;
 
-    return GestureDetector(
+    return GlassCard(
       onTap: () => _openBooking(context),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          height: 190,
-          decoration: BoxDecoration(
-            color: DesignColors.surface.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: DesignColors.background.withOpacity(0.06),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Thumbnail
               ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  bottomLeft: Radius.circular(16),
-                ),
+                borderRadius: BorderRadius.circular(18),
                 child: SizedBox(
-                  width: 110,
-                  child: CachedNetworkImage(
-                    imageUrl: tour.imageUrl,
-                    fit: BoxFit.cover,
-                    height: double.infinity,
-                    placeholder: (context, url) => Container(
-                      color: DesignColors.primary.withOpacity(0.1),
-                      child: const Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              DesignColors.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: DesignColors.primary.withOpacity(0.1),
-                      child: const Center(
-                        child: Icon(
-                          Icons.landscape,
-                          size: 36,
-                          color: DesignColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
+                  width: 92,
+                  height: 112,
+                  child: CachedTourImage(imageUrl: tour.imageUrl),
                 ),
               ),
-              // Details
+              const SizedBox(width: 14),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Tour name
-                      Text(
-                        '${tour.name} - ${_formatShortDate(tour.startDate)}',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: DesignColors.primary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GlassPill(
+                      label: isLive ? 'Journey in progress' : 'Not started yet',
+                      icon: isLive
+                          ? Icons.navigation_rounded
+                          : Icons.schedule_rounded,
+                      color: isLive
+                          ? DesignColors.success
+                          : DesignColors.primary,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      tour.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        height: 1.2,
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(height: 6),
-                      // Highlighted start date
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: DesignColors.primary.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: DesignColors.primary.withOpacity(0.22),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.calendar_month_rounded,
-                              size: 14,
-                              color: DesignColors.primary,
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                'Starts ${_formatDate(tour.startDate)}',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: DesignColors.primary,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const Icon(
-                              Icons.access_time_rounded,
-                              size: 13,
-                              color: DesignColors.primary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              _formatTime(tour.startDate),
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: DesignColors.primary,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      // Persons
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.people_outline,
-                            size: 13,
-                            color: DesignColors.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${joinedTour.persons} person(s) booked',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: DesignColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      // Seats left
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.event_seat,
-                            size: 13,
-                            color: DesignColors.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            tour.remainingSeats > 0
-                                ? '${tour.remainingSeats} seats left'
-                                : 'Fully booked',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: DesignColors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      // Journey status chip
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: joinedTour.isLiveLocationAvailable
-                              ? DesignColors.success.withOpacity(0.12)
-                              : DesignColors.warning.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          joinedTour.isLiveLocationAvailable
-                              ? 'Journey In Progress'
-                              : 'Not Started Yet',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: joinedTour.isLiveLocationAvailable
-                                ? DesignColors.success
-                                : DesignColors.accentSecondary,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      // Buttons row: View booking + Share + Chat
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 30,
-                              child: ElevatedButton.icon(
-                                onPressed: () => _openBooking(context),
-                                icon: const Icon(
-                                  Icons.receipt_long_outlined,
-                                  size: 13,
-                                  color: Colors.white,
-                                ),
-                                label: const Text(
-                                  'View',
-                                  style: TextStyle(fontSize: 10),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: DesignColors.primary,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: SizedBox(
-                              height: 30,
-                              child: ElevatedButton.icon(
-                                onPressed: () => _shareBooking(context),
-                                icon: const Icon(
-                                  Icons.share_outlined,
-                                  size: 13,
-                                  color: Colors.white,
-                                ),
-                                label: const Text(
-                                  'Share',
-                                  style: TextStyle(fontSize: 10),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: DesignColors.accent,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          // Chat button
-                          Expanded(
-                            child: SizedBox(
-                              height: 30,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => ChatScreen(tour: tour),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.chat_bubble_outline,
-                                  size: 13,
-                                  color: Colors.white,
-                                ),
-                                label: const Text(
-                                  'Chat',
-                                  style: TextStyle(fontSize: 10),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: DesignColors.primary,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    _fact(
+                      Icons.calendar_month_rounded,
+                      '${_formatDate(tour.startDate)}, ${_formatTime(tour.startDate)}',
+                    ),
+                    _fact(
+                      Icons.people_rounded,
+                      '${joinedTour.persons} ${joinedTour.persons == 1 ? 'person' : 'people'} booked',
+                    ),
+                    _fact(
+                      Icons.event_seat_rounded,
+                      tour.remainingSeats > 0
+                          ? '${tour.remainingSeats} seats left'
+                          : 'Fully booked',
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _action(
+                Icons.receipt_long_rounded,
+                'View',
+                () => _openBooking(context),
+              ),
+              const SizedBox(width: 8),
+              _action(
+                Icons.chat_bubble_rounded,
+                'Chat',
+                () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => ChatScreen(tour: tour)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _action(
+                Icons.ios_share_rounded,
+                'Share',
+                () => _shareBooking(context),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fact(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: DesignColors.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 13,
+                color: DesignColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _action(IconData icon, String label, VoidCallback onPressed) {
+    return Expanded(
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 17, color: DesignColors.primary),
+        label: Text(label),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
         ),
       ),
     );
@@ -464,24 +271,6 @@ class _JoinedTourCard extends StatelessWidget {
       'Dec',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
-  }
-
-  String _formatShortDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
   void _openBooking(BuildContext context) {

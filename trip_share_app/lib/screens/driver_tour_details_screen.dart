@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:trip_share_app/services/app_stats_service.dart';
 import 'package:trip_share_app/services/chat_cache_service.dart';
 import 'package:trip_share_app/theme/design_system.dart';
+import 'package:trip_share_app/widgets/glass.dart';
 
 class DriverPassengerRecord {
   final String name;
@@ -56,15 +57,11 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesignColors.background,
+    return GlassScaffold(
       appBar: AppBar(
-        backgroundColor: DesignColors.surface,
-        foregroundColor: DesignColors.textPrimary,
-        elevation: 0,
         title: const Text(
           'Tour Details',
-          style: TextStyle(fontWeight: FontWeight.w800),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: FutureBuilder<Map<String, dynamic>>(
@@ -83,7 +80,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
                       'Passengers',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         color: DesignColors.textPrimary,
                       ),
                     ),
@@ -101,7 +98,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
                       '$passengerCount total',
                       style: const TextStyle(
                         color: DesignColors.primary,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -130,17 +127,17 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: Colors.white,
+                      color: DesignColors.onPrimary,
                     ),
                   )
                 : const Icon(Icons.check_circle_outline_rounded),
             label: Text(
               _isCompleting ? 'Completing...' : 'Complete Tour',
-              style: const TextStyle(fontWeight: FontWeight.w900),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: DesignColors.success,
-              foregroundColor: Colors.white,
+              foregroundColor: DesignColors.onPrimary,
               disabledBackgroundColor: DesignColors.success.withValues(
                 alpha: 0.55,
               ),
@@ -173,7 +170,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: DesignColors.success,
-              foregroundColor: Colors.white,
+              foregroundColor: DesignColors.onPrimary,
             ),
             child: const Text('Complete Tour'),
           ),
@@ -353,11 +350,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DesignColors.divider),
-      ),
+      decoration: glassBox(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -365,7 +358,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
             tourName,
             style: const TextStyle(
               fontSize: 21,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: DesignColors.primary,
             ),
           ),
@@ -418,7 +411,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
               value,
               style: const TextStyle(
                 color: DesignColors.textPrimary,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -431,11 +424,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DesignColors.divider),
-      ),
+      decoration: glassBox(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -448,7 +437,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
                   '$number',
                   style: const TextStyle(
                     color: DesignColors.primary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -458,7 +447,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
                   passenger.name.isEmpty ? 'Passenger' : passenger.name,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: DesignColors.textPrimary,
                   ),
                 ),
@@ -525,10 +514,7 @@ class _DriverTourDetailsScreenState extends State<DriverTourDetailsScreen> {
   Widget _emptyPassengers() {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: DesignColors.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: glassBox(radius: 20),
       child: const Center(
         child: Text(
           'No passenger details available.',
