@@ -259,7 +259,7 @@ class PremiumTourCard extends StatelessWidget {
 
   Widget _buildPrice() {
     final caption = tour.isFixedTourPricing
-        ? 'whole tour · ${formatRupees(tour.currentPassengerPrice)} each now'
+        ? 'whole tour'
         : tour.isCommunityRide
         ? 'per passenger'
         : 'per person';

@@ -443,7 +443,7 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
               ),
               Text(
                 tour.isFixedTourPricing
-                    ? 'whole tour · ${formatRupees(tour.currentPassengerPrice)} each now'
+                    ? 'whole tour'
                     : 'per person',
                 style: const TextStyle(
                   fontSize: 12.5,

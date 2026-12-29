@@ -2673,9 +2673,6 @@ export default function App() {
                           placeholder="e.g. 30000"
                         />
                       </div>
-                      <p className="mt-1.5 text-xs text-stone-500">
-                        Split equally between all passengers. The trip is private and joinable by link only.
-                      </p>
                     </div>
                   </div>
 

@@ -79,7 +79,7 @@ class DynamicLinkService {
     try {
       final shareLink = await generateTourShareLink(tour);
       final priceText = tour.isFixedTourPricing
-          ? 'LKR ${tour.fullTourPrice.toInt()} for the whole vehicle, split equally'
+          ? 'LKR ${tour.fullTourPrice.toInt()}'
           : 'LKR ${tour.price.toInt()} per person';
       return 'Check out this amazing tour: ${tour.name}\n'
           '💰 $priceText\n'

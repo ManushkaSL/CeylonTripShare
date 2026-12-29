@@ -639,7 +639,7 @@ class _BookingScreenState extends State<BookingScreen> {
             SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Private fixed-price tour\nThe full tour price is shared equally by all passengers who join through the private link.',
+                'Private fixed-price tour',
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.4,

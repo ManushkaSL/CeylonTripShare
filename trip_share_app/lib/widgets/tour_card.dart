@@ -247,7 +247,7 @@ class TourCard extends StatelessWidget {
                           ),
                           child: Text(
                             tour.isFixedTourPricing
-                                ? 'Rs. ${tour.fullTourPrice.toInt()} / tour\nRs. ${tour.currentPassengerPrice.toStringAsFixed(2)} / passenger'
+                                ? 'Rs. ${tour.fullTourPrice.toInt()} / tour'
                                 : 'Rs. ${tour.price.toInt()} / person',
                             style: const TextStyle(
                               fontSize: 11.5,
