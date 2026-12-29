@@ -18,7 +18,7 @@ class DynamicLinkService {
           '$_baseUrl/tour/${tour.id}'
           '?tourId=${tour.id}'
           '&name=${Uri.encodeComponent(tour.name)}'
-          '&price=${tour.price.toInt()}'
+          '&price=${tour.fullTourPrice.toInt()}'
           '&location=${Uri.encodeComponent(tour.startLocation)}';
 
       debugPrint('✅ Share link generated: $shareUrl');
@@ -78,8 +78,11 @@ class DynamicLinkService {
   Future<String> getTourShareMessage(Tour tour) async {
     try {
       final shareLink = await generateTourShareLink(tour);
+      final priceText = tour.isFixedTourPricing
+          ? 'LKR ${tour.fullTourPrice.toInt()} for the whole vehicle, split equally'
+          : 'LKR ${tour.price.toInt()} per person';
       return 'Check out this amazing tour: ${tour.name}\n'
-          '💰 PKR ${tour.price.toInt()} per person\n'
+          '💰 $priceText\n'
           '📍 ${tour.startLocation}\n'
           '📅 Available seats: ${tour.remainingSeats}/${tour.totalSeats}\n\n'
           '$shareLink';
